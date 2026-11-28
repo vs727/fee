@@ -1,100 +1,94 @@
-import React, { useRef, useState } from "react";
+import { useState } from "react";
+import { useAuthStore } from "./useAuthStore";
 import { useNavigate, Link } from "react-router-dom";
 import { toast } from "react-toastify";
 
 export function SignUp() {
-  const usernameRef = useRef(null);
-  const mobileRef = useRef(null);
-  const passwordRef1 = useRef(null);
-  const passwordRef2 = useRef(null);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [password2, setPassword2] = useState("");
 
-  // const [message, setMessage] = useState("");
+  const signUp = useAuthStore((store) => store.signUp);
 
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSignUp = async (e) => {
     e.preventDefault();
-    // Extract current values from the refs
-    const username = usernameRef.current.value.trim();
-    const mobile = mobileRef.current.value.trim();
-    const password1 = passwordRef1.current.value;
-    const password2 = passwordRef2.current.value;
-
-    // Basic Validation
-    if (!username || !mobile || !password1 || !password2) {
-      toast.error("All fields are required.");
+    if (!name.trim() || !email.trim() || !password || !password2) {
+      toast.error("All fields are required");
       return;
     }
-    if (password1 !== password2) {
-      toast.error("password mismatch");
-      password2.current.focus();
+    if (password.length < 6) {
+      toast.error("Password must be at least 6 characters");
       return;
     }
-    if (password1.length < 4) {
-      toast.error("password too short");
+    if (password.includes(" ")) {
+      toast.error("Password cannot contain spaces");
       return;
     }
-
-    localStorage.setItem("username", username);
-    localStorage.setItem("mobile", mobile);
-    localStorage.setItem("password", password1);
-    console.log("Submitted Data:", { username, mobile, password1 });
-    e.target.reset();
-    toast.success("Registered Successfully");
-    navigate("/signin");
+    if (password !== password2) {
+      toast.error("Passwords do not match");
+      return;
+    }
+    const result = await signUp(name, email, password);
+    if (result.success) {
+      toast.success("Account created! Please check your email.");
+      navigate("/signin");
+    } else {
+      toast.error(result.message);
+    }
   };
+
   return (
-    <div className="h95 bgr fyc">
+    <div className="hf fxc bg71">
       <form
-        onSubmit={handleSubmit}
-        className="w15 b1 p3 fy sh1"
-        style={{ borderRadius: "5px" }}
+        onSubmit={handleSignUp}
+        className="fy w20 bg70 p4 br2 b1 sh1"
+        noValidate
       >
-        <h2 style={{ textAlign: "center" }}>SignUp</h2>
-        <div className="mt1">
-          <input
-            id="username"
-            type="text"
-            ref={usernameRef}
-            placeholder="Enter username"
-          />
-        </div>
-        <div>
-          <input
-            id="mobile"
-            type="text"
-            ref={mobileRef}
-            placeholder="Enter Mobile Number"
-          />
-        </div>
-        <div>
-          <input
-            id="password"
-            type="password"
-            ref={passwordRef1}
-            placeholder="Enter Password "
-            maxLength={8}
-          />
-        </div>
-        <div>
-          <input
-            id="confirmPassword"
-            type="password"
-            ref={passwordRef2}
-            placeholder="Confirm password"
-            maxLength={8}
-          />
-        </div>
-        {/* <div className="bh1" style={{ color: "orange" }}>
-          {message}
-        </div> */}
-        <button type="submit" className="btn2 bg50 fss">
-          Register
+        <h2 className="mb2 clr2">SignUp</h2>
+        <input
+          type="text"
+          placeholder="Name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+          className="bg71"
+        />
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          className="bg71"
+        />
+        <input
+          type="password"
+          placeholder="Password (min 6 chars)"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          className="bg71"
+        />
+        <input
+          type="password"
+          placeholder="Confirm Password "
+          value={password2}
+          onChange={(e) => setPassword2(e.target.value)}
+          required
+          className="bg71"
+        />
+        <button type="submit" className="mt1 bg40 w100">
+          SignUp
         </button>
-        <p style={{ fontSize: "10px" }}>
-          Already have an account?
-          <Link to="/signin">Sign In</Link>
-        </p>
+        <div className="fss mb1 clr2">
+          Already Have an Account ?
+          <Link to="/signin" className="mt2">
+            SignIn
+          </Link>
+        </div>
       </form>
     </div>
   );

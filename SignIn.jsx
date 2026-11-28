@@ -1,79 +1,65 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useAuthStore } from "./useAuthStore";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+// import { IoCaretBackCircleSharp } from "react-icons/io5";
 import { toast } from "react-toastify";
 
 export function SignIn() {
-  const login = useAuthStore((state) => state.login);
-  const [userName, setUserName] = useState("Guest");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const signIn = useAuthStore((s) => s.signIn);
+
   const navigate = useNavigate();
 
-  const mobileRef = useRef(null);
-  const passwordRef = useRef(null);
+  const handleSignIn = async (e) => {
+    e.preventDefault();
 
-  const [errorMessage, setErrorMessage] = useState("");
-
-  const handleSubmit = (submit) => {
-    submit.preventDefault();
-
-    const mobile = mobileRef.current.value;
-    const password = passwordRef.current.value;
-
-    if (!mobile.trim() || !password.trim()) {
-      toast.error("Please enter both mobile number and password");
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !password) {
+      toast.error("Email and password are required");
       return;
     }
 
-    const storedMobile = localStorage.getItem("mobile");
-    const storedPassword = localStorage.getItem("password");
-    const userName = localStorage.getItem("username");
-
-    if (mobile === storedMobile && password === storedPassword) {
-      login(userName); // Change global login state to true
-      toast.success("Login Successful.");
-      setTimeout(() => {
-        navigate("/");
-      }, 2000);
+    const result = await signIn(trimmedEmail, password);
+    if (result.success) {
+      toast.success("Signed in successfully!");
+      navigate("/students");
     } else {
-      toast.error("Invalid Credentials");
+      toast.error(result.message);
     }
   };
 
   return (
-    <div className="h95 bgr fxc">
-      <div className="w15 b1 bg0 p3 sh1">
-        <h2 className="mb2">Login </h2>
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="mb2">
-            <input
-              type="mobile"
-              ref={mobileRef}
-              placeholder="Mobile Number"
-              required
-            />
-          </div>
-          <div className="mb1">
-            <input
-              type="password"
-              ref={passwordRef}
-              placeholder="password"
-              required
-            />
-          </div>
-
-          {/* <p className="bh1" style={{ color: "orange", margin: "0 0 10px 0" }}>
-            {errorMessage}
-          </p> */}
-
-          <button className="btn2 fss bg50 mt1" type="submit">
-            Sign In
-          </button>
-        </form>
-        <p style={{ fontSize: "10px" }}>
-          Don't have an account?
-          <Link to="/signup">Sign Up</Link>
-        </p>
-      </div>
+    <div className="hf fxc bg71">
+      <form onSubmit={handleSignIn} className="fy bg70 w15 p3 br2 b1 sh1">
+        <h2 className="mb2 clr2">Login</h2>
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          className="bg71"
+        />
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          className="bg71"
+        />
+        <button type="submit" className="mt1 bg41 w100">
+          Login
+        </button>
+        <div className="clr2 mb2">
+          Not Registered:
+          <Link to="/signup" className="mt2">
+            SignUp
+          </Link>
+        </div>
+      </form>
     </div>
   );
 }
