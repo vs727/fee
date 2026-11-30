@@ -1,3 +1,4 @@
+-- TOAST (The Oversized-Attribute Storage Technique)
 -- 1. Create a reusable function to auto-update updated_at
 create or replace function public.handle_updated_at()
 returns trigger

@@ -24,7 +24,7 @@ export function SignIn() {
     const result = await signIn(trimmedEmail, password);
     if (result.success) {
       toast.success("Signed in successfully!");
-      navigate("/students");
+      navigate("/dashboard");
     } else {
       toast.error(result.message);
     }
